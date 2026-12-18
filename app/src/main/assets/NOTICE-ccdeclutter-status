@@ -1,0 +1,10 @@
+Status drawables from CC Declutter at b18f7f2c604ac2c665ae7fb2978636885c8434de.
+The local reference is ~/Developer/CcDeclutter. The drawables are from
+app/src/main/res/drawable/. The layout, tints and state mapping are in
+app/src/main/java/dev/freeteaspoon/ccdeclutter/ModuleStatusCard.kt.
+
+The four status vectors use Google's Material Design Icons rounded paths
+check_circle_outline, error_outline, update and help_outline.
+Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+Source: https://github.com/google/material-design-icons
+See LICENSE in this directory.

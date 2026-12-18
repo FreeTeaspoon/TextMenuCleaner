@@ -7,8 +7,21 @@ import "./style.css";
 try {
   enableEdgeToEdge(true);
 } catch (_) {}
-setThemeMode("system");
-createApp(App).mount("#app");
+
+function syncMonetClass() {
+  const root = document.documentElement;
+  const styles = getComputedStyle(root);
+  const hasMonet =
+    styles.getPropertyValue("--primary").trim().length > 0 ||
+    styles.getPropertyValue("--surface").trim().length > 0;
+  root.classList.toggle("miuix-monet", hasMonet);
+}
 
 setThemeMode("system");
+syncMonetClass();
+window.addEventListener("load", syncMonetClass);
+if (window.matchMedia) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncMonetClass);
+}
+
 createApp(App).mount("#app");

@@ -10,15 +10,9 @@ module/payload/patcher.jar
 webui/node_modules/
 *.log
 
-# Superseded Compose companion app (replaced by the WebUI in 1.2)
-app/
-third_party/
-build.gradle.kts
-settings.gradle.kts
-gradle.properties
-gradle/
-gradlew
-gradlew.bat
+# Local Android configuration and build output
+*.p12
+*.keystore
 local.properties
 .gradle/
 .kotlin/

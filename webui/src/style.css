@@ -24,6 +24,7 @@ body {
 :root {
   --top-inset: var(--window-inset-top, 0px);
   --bottom-inset: var(--window-inset-bottom, 0px);
+  --m-snackbar-inset-bottom: var(--bottom-inset);
   /* HyperOS maps the WebView's sans-serif to the system MiSans, so no web font. */
   font-family: "MiSans", system-ui, sans-serif;
   font-synthesis: none;
