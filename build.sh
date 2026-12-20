@@ -27,7 +27,7 @@ pack_module() {
     mkdir -p "$WORK/module/payload"
     cp "$ROOT/module/module.prop" "$ROOT/module/config.sh" "$ROOT/module/menu.conf" "$WORK/module/"
     cp "$ROOT"/module/*.sh "$WORK/module/"
-    cp "$ROOT/module/payload/offsets.txt" "$WORK/module/payload/"
+    cp "$ROOT/module/payload/"offsets*.txt "$WORK/module/payload/"
     cp "$WORK/patcher.jar" "$WORK/module/payload/patcher.jar"
     cp "$ROOT/module/launcher.png" "$WORK/module/launcher.png"
     : > "$WORK/module/skip_mount"
@@ -59,17 +59,17 @@ compile_patcher
 mkdir -p "$ROOT/dist"
 if [[ "${1:-}" == "--pack" ]]; then
     build_webui
-    pack_module "$ROOT/dist/TextMenuCleaner-Global-1.4.zip"
-    echo "Built $ROOT/dist/TextMenuCleaner-Global-1.4.zip"
+    pack_module "$ROOT/dist/TextMenuCleaner-Global-1.5.zip"
+    echo "Built $ROOT/dist/TextMenuCleaner-Global-1.5.zip"
     exit 0
 fi
 STOCK=${1:?Usage: build.sh /path/to/original/MiuixEditor.apk}
-expected=$(sed -n 's/^STOCK_SHA=//p' "$ROOT/module/config.sh")
+. "$ROOT/module/config.sh"
 actual=$(sha256sum "$STOCK"); actual=${actual%% *}
-[[ "$actual" == "$expected" ]] || { echo 'Unsupported source APK hash' >&2; exit 1; }
+select_editor "$actual" || { echo 'Unsupported source APK hash' >&2; exit 1; }
 python3 "$ROOT/patch_editor.py" "$STOCK" "$WORK/patched.apk"
 cp "$STOCK" "$WORK/from-patcher.apk"
-java -cp "$WORK" MenuPatcher "$WORK/from-patcher.apk" "$ROOT/module/menu.conf" "$ROOT/module/payload/offsets.txt"
+java -cp "$WORK" MenuPatcher "$WORK/from-patcher.apk" "$ROOT/module/menu.conf" "$ROOT/module/payload/$OFFSETS"
 python3 - "$WORK/patched.apk" "$WORK/from-patcher.apk" <<'PY'
 import hashlib, sys, zipfile
 from pathlib import Path
@@ -81,7 +81,7 @@ if left != right:
     raise SystemExit(f'Java patcher DEX differs from patch_editor.py: {left} vs {right}')
 print('Patcher DEX matches build-time editor patch')
 PY
-cp "$WORK/patched.patch.json" "$ROOT/dist/TextMenuCleaner-Global-1.4.patch.json"
+cp "$WORK/patched.patch.json" "$ROOT/dist/TextMenuCleaner-Global-1.5.patch.json"
 build_webui
-pack_module "$ROOT/dist/TextMenuCleaner-Global-1.4.zip"
-echo "Built $ROOT/dist/TextMenuCleaner-Global-1.4.zip"
+pack_module "$ROOT/dist/TextMenuCleaner-Global-1.5.zip"
+echo "Built $ROOT/dist/TextMenuCleaner-Global-1.5.zip"

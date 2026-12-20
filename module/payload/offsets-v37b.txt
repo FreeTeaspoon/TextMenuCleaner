@@ -1,0 +1,5 @@
+search Lmiuix/textaction/Query; 442732 174
+translate Lmiuix/textaction/Translate; 444252 174
+ask Lmiuix/textaction/AskHyperXiaoai; 435908 648
+ai_rewrite Lmiuix/textaction/AiRecognition; 433832 826
+phrases Lmiuix/textaction/Phrases; 441492 124

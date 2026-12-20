@@ -3,7 +3,11 @@
     abort 'This package requires KernelSU, Magisk, or APatch.'
 . "$MODPATH/config.sh"
 value=$($BB nsenter -t 1 -m $BB sha256sum "$TARGET")
-[ "${value%% *}" = "$STOCK_SHA" ] || abort 'Original Miuix Editor does not match this patch.'
+select_editor "${value%% *}" || abort 'Original Miuix Editor does not match this patch.'
+previous=/data/adb/modules/text_menu_cleaner_global/menu.conf
+if [ -f "$previous" ] && [ ! -L "$previous" ] && [ "$previous" != "$MODPATH/menu.conf" ]; then
+    cp "$previous" "$MODPATH/menu.conf" || abort 'Could not preserve menu settings.'
+fi
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 for file in "$MODPATH"/*.sh; do set_perm "$file" 0 0 0755; done
 # Magisk/KernelSU apply webroot context after this script. Leave that directory alone.

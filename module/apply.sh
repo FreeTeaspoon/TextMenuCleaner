@@ -14,11 +14,8 @@ for attempt in 1 2 3 4 5; do
 done
 [ "$editor_path" = "package:$TARGET" ] || fail 'editor path changed or Package Manager unavailable'
 stock=$($BB nsenter -t 1 -m $BB sha256sum "$TARGET")
-[ "${stock%% *}" = "$STOCK_SHA" ] || fail 'stock editor hash changed'
+select_editor "${stock%% *}" || fail 'stock editor hash changed'
 mkdir -p "$MODDIR/payload"
-$BB nsenter -t 1 -m $BB cat "$TARGET" > "$MODDIR/payload/MiuixEditor.apk"
-copied=$($BB sha256sum "$MODDIR/payload/MiuixEditor.apk")
-[ "${copied%% *}" = "$STOCK_SHA" ] || fail 'failed to copy stock editor'
 hide_any=0
 if [ -f "$MODDIR/menu.conf" ]; then
     while IFS='=' read -r key value || [ -n "$key" ]; do
@@ -45,21 +42,27 @@ if [ "$hide_any" -eq 0 ]; then
     echo "ACTIVE: no Xiaomi actions hidden. $(date)"
     exit 0
 fi
+# Never rewrite an inode that is still mapped by a running app.
+work="$MODDIR/payload/editor-$$.apk"
+$BB nsenter -t 1 -m $BB cat "$TARGET" > "$work"
+copied=$($BB sha256sum "$work")
+[ "${copied%% *}" = "$STOCK_SHA" ] || fail 'failed to copy stock editor'
 APP_PROCESS=/system/bin/app_process64
 [ -x "$APP_PROCESS" ] || APP_PROCESS=/system/bin/app_process
 [ -x "$APP_PROCESS" ] || fail 'app_process missing'
 [ -f "$MODDIR/payload/patcher.jar" ] || fail 'menu patcher missing'
-[ -f "$MODDIR/payload/offsets.txt" ] || fail 'patch offsets missing'
+[ -f "$MODDIR/payload/$OFFSETS" ] || fail 'patch offsets missing'
 CLASSPATH="$MODDIR/payload/patcher.jar"
 export CLASSPATH
 "$APP_PROCESS" /system/bin MenuPatcher \
-    "$MODDIR/payload/MiuixEditor.apk" \
+    "$work" \
     "$MODDIR/menu.conf" \
-    "$MODDIR/payload/offsets.txt" || fail 'menu patch failed'
-patched=$($BB sha256sum "$MODDIR/payload/MiuixEditor.apk")
+    "$MODDIR/payload/$OFFSETS" || fail 'menu patch failed'
+patched=$($BB sha256sum "$work")
 [ "${patched%% *}" != "$STOCK_SHA" ] || fail 'patch produced an unchanged editor'
-chmod 644 "$MODDIR/payload/MiuixEditor.apk"
-chcon u:object_r:system_file:s0 "$MODDIR/payload/MiuixEditor.apk"
+chmod 644 "$work"
+chcon u:object_r:system_file:s0 "$work"
+mv -f "$work" "$MODDIR/payload/MiuixEditor.apk"
 PATCH_SHA=${patched%% *}
 init_ns=$(readlink /proc/1/ns/mnt)
 count=0

@@ -4,9 +4,13 @@ A KernelSU/Magisk module that hides Xiaomi's own actions from the HyperOS text s
 
 Compatible with the verified Miuix Editor APK from Redmi K90, Android 17, Miuix Editor 17 (version code 37). Firmware updates keep working when that APK is unchanged, including HyperOS `OS4.0.0.31.XPKCNXM` to `OS4.0.0.32.XPKCNXM`. Compatibility is checked by the exact APK hash, not its version label. See [Other firmware](#other-firmware) if the editor itself changes.
 
+Version 1.5 supports both verified version 37 APKs (`16cd2f07…` and
+`3f06a7fd…`). Each has a dedicated offset table. Updates keep the five stored
+choices. HyperOS Tweaks uses the same WebUI commands as the standalone module.
+
 ## Install
 
-1. Build `dist/TextMenuCleaner-Global-1.4.zip` using the instructions below.
+1. Build `dist/TextMenuCleaner-Global-1.5.zip` using the instructions below.
 2. Flash it in KernelSU, Magisk, or APatch and reboot.
 3. Tap Open on the module card. Toggle the actions you want gone. Changes apply within a second.
 4. Restart any app that was already open. Its toolbar still holds the old editor until then.
@@ -44,7 +48,7 @@ The module never ships Xiaomi's code. After boot, `apply.sh`:
 
 1. Checks the editor path reported by Package Manager, and the SHA-256 of the stock APK as seen from init's mount namespace. Any mismatch logs `SKIPPED` and stops.
 2. Copies the stock APK out of init's namespace into the module directory.
-3. Runs `payload/patcher.jar` through `app_process`. It rewrites only the `onInvalidated()` bodies selected in `menu.conf`, at byte offsets from `payload/offsets.txt`, then fixes up the DEX checksum and signature and the zip CRC. The rest of the APK stays byte-for-byte identical.
+3. Runs `payload/patcher.jar` through `app_process`. It rewrites only the `onInvalidated()` bodies selected in `menu.conf`, at byte offsets from the table selected in `config.sh`, then fixes up the DEX checksum and signature and the zip CRC. The rest of the APK stays byte-for-byte identical.
 4. Bind-mounts the result over the stock path inside each zygote namespace, and verifies the hash it sees afterwards.
 
 Modifying the DEX invalidates Xiaomi's APK signature, which is why the mount waits until after boot and only targets zygote. Init, system_server, and Package Manager keep seeing the signed stock file, including during package scans. There is no signature bypass and no SELinux change.
@@ -62,7 +66,7 @@ bash build.sh /tmp/MiuixEditor-original.apk
 
 The stock APK is only used as a check. `build.sh` patches it twice, once with `patch_editor.py` (the reference implementation, which parses the DEX properly) and once with the on-device `MenuPatcher.java` (which uses the precomputed offsets), and fails if the two DEX files differ. The APK is not packed into the zip.
 
-`bash build.sh --pack` skips that check and just compiles the patcher, builds the WebUI, and writes `dist/TextMenuCleaner-Global-1.4.zip`.
+`bash build.sh --pack` skips that check and just compiles the patcher, builds the WebUI, and writes `dist/TextMenuCleaner-Global-1.5.zip`.
 
 `EditorProbe.java` is a runtime check for use on the device. It loads the original and patched editors with a `PathClassLoader` and calls each `onInvalidated()` without an attached editor. The originals throw `NullPointerException`; the patched ones return. It also confirms the remaining action classes still load.
 
